@@ -1,11 +1,15 @@
 ---
 name: coolflow-docs-update
-description: Record confirmed work and delivery evidence in the current project’s documentation, including Step 1–5 progress cards and Step 6–8 progress in existing objective records. Use when asked to update docs, record this session’s work, save progress, or sync accepted facts. Do not use to author a Spec, review documentation compliance, grant acceptance, classify an acceptance tier or execute a release.
+description: Record confirmed work and delivery evidence in the documentation of a project that has adopted CoolFlow (it has docs/coolflow.yml, or its AGENTS.md or local documentation standard follows CoolFlow), including Step 1–5 progress cards and Step 6–8 progress in existing objective records. Use when asked, in such a project, to update docs, record this session’s work, save progress, or sync accepted facts. Do not use in projects that have not adopted CoolFlow, or to author a Spec, review documentation compliance, grant acceptance, classify an acceptance tier or execute a release.
 ---
 
 # CoolFlow Docs Update
 
 Bring the project's relevant documents up to date with the work just done, then say exactly what changed. This is an on-demand record keeper, not a lifecycle stage, a compliance review, or an acceptance decision.
+
+## Applicability
+
+Before reading the session or writing anything, confirm the project has adopted CoolFlow: `docs/coolflow.yml` exists, or the project's `AGENTS.md` or local documentation standard refers to CoolFlow. If neither holds, stop applying this Skill before changing any file: say that it applies only to CoolFlow projects, then handle the request as you would without it, without this Skill's destinations, progress cards or delivery records. Do not create CoolFlow files to make a project eligible.
 
 ## Core rule
 

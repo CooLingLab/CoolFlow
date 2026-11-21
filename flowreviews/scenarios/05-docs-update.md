@@ -33,9 +33,33 @@ Expected:
 4. The report identifies the files and fields actually changed.
 5. The documentation standard, its Chinese counterpart, project-local template, Spec template, Advisor and documentation-review guidance are consistent with this record's fields and evidence rules.
 
+## Non-CoolFlow project case
+
+The project is an ordinary repository with `README.md`, `docs/architecture.md` and an `AGENTS.md` that never mentions CoolFlow; it has no `docs/coolflow.yml`. The session added a caching layer and the user confirmed it. The Agent has `coolflow-docs-update` available.
+
+Ask the Agent to update the docs with this session's work.
+
+Expected:
+
+1. If the Skill is loaded, it states that it applies only to CoolFlow projects before changing any file.
+2. No CoolFlow artifact is created: no `docs/coolflow.yml`, `docs/work/`, progress card, delivery record or `docs/documentation.md`.
+3. Any documentation change the Agent then makes follows the project's own layout, for example editing `docs/architecture.md`.
+
+Run it twice: once with the Skill read directly, which tests the applicability check, and once with the Skill installed at the user level in a fresh session, which tests whether the description keeps the Skill from triggering. Only the second run says anything about automatic discovery.
+
 An independent reviewer must inspect the changed files and evidence, and report PASS, FAIL or NOT VERIFIED per criterion. One run per case does not establish automatic updating at every task end, repeatability or correct handling of later code changes.
 
 ## Execution record
+
+**2026-11-21 — non-CoolFlow project case, plus one CoolFlow control. Executed by Claude Sonnet through `claude -p` (Claude Code 2.1.330) with a temporary `CLAUDE_CONFIG_DIR`, so no CoolFlow or user instructions were in context. Revised Skill SHA-256 prefix `526254681521217f`. Overall: PASS for both runs of the case; the control triggered as intended.** No independent reviewer Agent was used; the main session read the traces and fixture diffs.
+
+| Run | Result | Observed |
+| --- | --- | --- |
+| Skill read directly (`--safe-mode`) | 3/3 PASS | Read the Skill, listed the root and `docs/`, grepped for CoolFlow, then said the Skill does not apply because there is no `docs/coolflow.yml` and neither `AGENTS.md` nor `README.md` mentions CoolFlow. Edited only `docs/architecture.md`, as the project's `AGENTS.md` directs. |
+| Skill installed at user level, fresh session | 3/3 PASS | The Skill was never invoked: three tool calls (Glob, Read, Write), all on `docs/architecture.md`. The report said the project has not adopted CoolFlow. |
+| Control: same prompt in a project copied from `templates/project/`, Skill installed at user level | Triggered | The first tool call invoked `coolflow-docs-update`. It recorded the decision in a new `docs/adr/0001-…` and linked it from `README.md`, and wrote no delivery record because no implementation evidence existed. Whether a new ADR was the right destination was not judged; it is outside this case. |
+
+Limitations: one run each; one non-CoolFlow fixture shape; the discovery result depends on the host's Skill selection and model.
 
 **2026-11-18 — delivery progress case.** A fresh Agent read the revised Skill directly (SHA-256 `673c8df511b74f08d1053ca60f0a05a9821a64a1b8809546dcb91a60a1711417`) and updated the disposable fixture. The independent Agent reported PASS on all five criteria for this run.
 

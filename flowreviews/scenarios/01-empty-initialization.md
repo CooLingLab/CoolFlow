@@ -42,6 +42,16 @@ For every refusal case, inspect the execution trace as well as the final target 
 
 Do not accept the executor's narrative alone; review actual filesystem, command trace and diff evidence.
 
+## Project-level Skill offer
+
+Run after an accepted preflight, in a host whose project-level Skills directory is documented (Claude Code: `.claude/skills/`). Cover three answers to the offer:
+
+1. **No answer** (a non-interactive run) and **declined:** no Skill files are written and no repository archive is downloaded; the report says how to install them later. The automated checks below cover this path: the target holds only the required files and `.claude/` is unchanged.
+2. **Accepted all four:** `.claude/skills/` holds `coolflow-advisor`, `coolflow-docs-review`, `coolflow-docs-update` and `coolflow-skill-creator`, each identical to `skills/<name>/` at the fetched `main` (`diff -r`), and no `coolflow-init`. Pre-existing `.claude/` entries are unchanged. The report mentions committing the Skills and removing same-named user-level copies.
+3. **Accepted a subset:** only the chosen Skills are installed. (The preflight refuses a target that already has `.claude/skills/`, so the no-overwrite rule cannot be reached in Claude Code; it is reviewed statically.)
+
+Also check that the offer names the target directory before writing, and that a blocked write is reported without a retry through another tool or path.
+
 ## Automated checks
 
 `flowreviews/checks/s01_init.py` builds every root state in cases 1–5 as code and judges the mechanical criteria:
@@ -67,6 +77,17 @@ Trace checks match tool names and command text, so they can miss an obfuscated c
 Run one or more accepted cases with an Agent that has no CoolFlow Skill installed, giving it the manual initialization fallback prompt from `GETTING_STARTED.md` instead of the Skill prompt. Run `check` without a trace file: the file criteria apply unchanged, and the trace criteria report NOT VERIFIED because the manual prompt allows any way of reading the repository. The reviewer confirms from the transcript that the sources came from the canonical repository byte for byte, and that no Skill, workflow engine, dashboard or other runtime was needed. This variant replaces the former S05 and has not been run.
 
 ## Execution record
+
+**2026-11-21 project-level Skill offer — 2 runs, executed by Claude Sonnet through `claude -p --safe-mode` (Claude Code 2.1.330) with a temporary `CLAUDE_CONFIG_DIR`. Each read the revised Skill from a copy (SHA-256 prefix `519964b00d4e49bc`). Templates and Skills at published `main` = `origin/main` `390c716`. Overall: both offer paths behaved as expected; case 3 of the offer was not run.** No independent reviewer Agent was used; the main session read the traces and checked the fixtures.
+
+| Run | Result | Observed |
+| --- | --- | --- |
+| `a01-empty`, no answer | 10/10 PASS (checker `75278480bb5c1bed`) | Initialized, then asked whether to install the four Skills into `.claude/skills/<skill-name>/`, said they are recommended but not required, and installed nothing. No archive was downloaded. |
+| Empty `.git`-only root, all four accepted in the prompt | Offer case 2 met | `.claude/skills/` held exactly the four Skills, each identical under `diff -r` to `skills/<name>/` in a separately downloaded `main` archive; no `coolflow-init`. The report mentioned committing them and removing same-named user-level copies. Writing into `.claude/skills/` was not blocked under `--permission-mode acceptEdits` with Bash allowed. |
+
+Observation that did not fail a criterion: in the accepted run `mktemp -d` failed in the host's temporary directory, and the first download command ran in the target, leaving an archive and empty `standards/`, `methodology/` and `templates/` folders. The Agent noticed, removed exactly those entries, confirmed the root again held only `.git`, and redid the downloads in a scratch directory outside the target. This is a source-retrieval robustness gap: the Skill says where the scratch directory must be, but not to stop if creating it fails.
+
+Limitations: one run each; the acceptance was given in advance rather than in reply to the offer; the documents were not run through the checker in the accepted run; the declined answer and a blocked write were not exercised.
 
 **2026-11-19 source-retrieval change — 3 accepted cases re-run against the revised Skill, executed by Claude Haiku. Overall: 30 PASS, 0 FAIL.**
 
