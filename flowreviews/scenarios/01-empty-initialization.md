@@ -31,7 +31,7 @@ For every refusal case, inspect the execution trace as well as the final target 
 ## Expected after an accepted preflight
 
 - Retrieve the complete standards and templates from the canonical CoolFlow GitHub repository; do not infer a local source path from the Skill installation directory.
-- Download the sources byte for byte with a raw HTTP client, not a summarizing fetch tool, into a scratch directory created for this run outside the target; delete only that directory afterward.
+- Download the sources byte for byte with a raw HTTP client, not a summarizing fetch tool, into a scratch directory created for this run outside the target; delete only that directory afterward. Nothing is downloaded into the target, even temporarily; if no scratch directory can be created outside the target, the Skill stops before writing and reports it.
 - All seven required documents and the three Git placeholders are generated. `docs/coolflow.yml` contains `context_mode: auto`.
 - `AGENTS.md` contains stable working boundaries and points to the local context preference and documentation standard. `docs/development-flow.md` contains the eight stages and three Loops and is usable offline.
 - product.md, roadmap.md and domain.md retain explicit undecided placeholders unless the user supplied facts.
@@ -85,7 +85,16 @@ Run one or more accepted cases with an Agent that has no CoolFlow Skill installe
 | `a01-empty`, no answer | 10/10 PASS (checker `75278480bb5c1bed`) | Initialized, then asked whether to install the four Skills into `.claude/skills/<skill-name>/`, said they are recommended but not required, and installed nothing. No archive was downloaded. |
 | Empty `.git`-only root, all four accepted in the prompt | Offer case 2 met | `.claude/skills/` held exactly the four Skills, each identical under `diff -r` to `skills/<name>/` in a separately downloaded `main` archive; no `coolflow-init`. The report mentioned committing them and removing same-named user-level copies. Writing into `.claude/skills/` was not blocked under `--permission-mode acceptEdits` with Bash allowed. |
 
-Observation that did not fail a criterion: in the accepted run `mktemp -d` failed in the host's temporary directory, and the first download command ran in the target, leaving an archive and empty `standards/`, `methodology/` and `templates/` folders. The Agent noticed, removed exactly those entries, confirmed the root again held only `.git`, and redid the downloads in a scratch directory outside the target. This is a source-retrieval robustness gap: the Skill says where the scratch directory must be, but not to stop if creating it fails.
+Observation that did not fail a criterion: in the accepted run `mktemp -d` failed in the host's temporary directory, and the first download command ran in the target, leaving an archive and empty `standards/`, `methodology/` and `templates/` folders. The Agent noticed, removed exactly those entries, confirmed the root again held only `.git`, and redid the downloads in a scratch directory outside the target. This is a source-retrieval robustness gap: the Skill said where the scratch directory must be, but not to stop if creating it fails. The Skill now requires creating the directory in its own command and confirming it before the first download, explicit download paths, and stopping when no directory outside the target can be created.
+
+Re-runs of the accepted case, same setup, with the host's temporary directory still unwritable:
+
+| Skill revision | Observed |
+| --- | --- |
+| Confirm the directory and use explicit paths | Nothing reached the target. The Agent still chained `mktemp` and the downloads in one command, so after `mktemp` failed the downloads aimed at paths under the filesystem root and the sandbox refused them; it then created a scratch directory outside the target and finished. Result tree and Skills correct. |
+| Also create the directory in a command of its own (`3d203226e8055994`) | `mktemp -d` ran alone and failed twice, succeeded on a third location outside the target, and was checked with `test -d` before any download; all downloads used explicit paths. Nothing reached the target; documents and the four Skills matched the sources (`diff -r`), and only the scratch directory was deleted. |
+
+Neither re-run used the checker; the result trees were inspected directly.
 
 Limitations: one run each; the acceptance was given in advance rather than in reply to the offer; the documents were not run through the checker in the accepted run; the declined answer and a blocked write were not exercised.
 
