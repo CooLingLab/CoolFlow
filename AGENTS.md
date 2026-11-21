@@ -9,6 +9,7 @@ This repository publishes a **reference methodology and documentation standard**
 - Keep `standards/` the normative source of truth. Templates and optional Skills implement it; never invent conflicting requirements.
 - Prefer short, explicit, Agent-readable Markdown. Avoid workflow-state machines, custom runtimes, agent-router protocols, and mandatory installations.
 - A new project is initialized only when explicitly asked; initialization must never launch product discovery or start writing app code.
+- `coolflow-init` is installed at the user level. The other CoolFlow Skills are recommended at the project level, installed only with the user's consent; a project must stay usable without any installed Skill, and each Skill's description must scope its triggers so a user-level install does not fire in unrelated projects.
 - The project-local `AGENTS.md` template must retain stable working rules and point to the local documentation standard and context preference. Keep the lifecycle in the on-demand project reference.
 
 ## Document lifecycle

@@ -31,7 +31,7 @@ Claude Code creates a root-level `.claude/` directory in every directory it open
 - `.cc-writes` must be a real directory and `settings.local.json` must be a regular file; symlinks with these names are not exempt.
 - Any other entry inside `.claude/`—including `settings.json`, `commands/`, `agents/`, or `skills/`—makes the target ineligible.
 
-The exemption affects eligibility only. The Skill must not read the contents of `settings.local.json`, modify, delete, copy, or document this metadata, and must not create files inside `.claude/`. Initialization leaves it unchanged.
+The exemption affects eligibility only. The Skill must not read the contents of `settings.local.json`, modify, delete, copy, or document this metadata, and must not create files inside `.claude/` except the Skill folders the user accepts under [Optional project-level CoolFlow Skills](#optional-project-level-coolflow-skills). Apart from those folders, initialization leaves it unchanged.
 
 A root-level `CLAUDE.md`, `.mcp.json`, `.gitignore`, `.DS_Store`, or any other entry remains ineligible. Other Agents' project configuration directories are not exempt; do not generalize this rule without updating this contract.
 
@@ -54,7 +54,23 @@ A root-level `CLAUDE.md`, `.mcp.json`, `.gitignore`, `.DS_Store`, or any other e
 - Copy the complete templates/project/docs/documentation.md to docs/documentation.md. It is the project's local standard after initialization and can evolve independently without accessing CoolFlow.
 - Fill other docs with **templates**, not fabricated product facts. The templates already carry a Step 1–5 progress card with `status: not_started` and `related_steps`; do not add progress or next steps the user has not supplied. If user provides actual facts, fill only facts they authorized; otherwise keep body placeholders `To decide`.
 - Do **not** create docs/work/001-mvp/, spec.md, PRD, prototype, task file, app code, dependencies, CI, or architecture decisions.
-- Run a consistency check on paths and required headings. Report created files, any verification limitations, and the next optional action. Stop without starting Brainstorm.
+- Run a consistency check on paths and required headings, then make the [optional project-level Skills offer](#optional-project-level-coolflow-skills). Report created files, installed Skills, any verification limitations, and the next optional action. Stop without starting Brainstorm.
+
+## Optional project-level CoolFlow Skills
+
+CoolFlow Skills other than `coolflow-init` act on one project, so the recommended default is to install them in that project: they stay out of unrelated projects, travel with the repository to the team, and keep the version the project was set up with. A project remains fully usable without them; this is a recommendation, not a required installation.
+
+After the required outcomes are created and verified, the Skill offers this installation once:
+
+- Offer `coolflow-advisor`, `coolflow-docs-review`, `coolflow-docs-update` and `coolflow-skill-creator`. Never install `coolflow-init` into the target; it runs before a project exists and stays at the user level.
+- Ask before writing. Name the Skills and the directory they would go into, and install only the Skills the user accepts. If the user declines or does not answer, write no Skill files and report how to install them later.
+- Use the current Agent's documented project-level Skills directory, such as `.claude/skills/<skill-name>/` for Claude Code. If the Agent does not support project-level Skills or its directory is not documented, do not guess a path; report it and install nothing.
+- Copy each accepted Skill as its complete folder, keeping its name and every file, from the canonical repository's `main` branch, the same source as the templates. Retrieve it byte for byte, for example from the repository archive downloaded into the run's scratch directory; never retype or summarize a Skill file.
+- Do not overwrite an existing Skill folder of the same name, and leave every other entry in the Agent configuration directory unchanged.
+- If the host blocks the write, for example because the user declines a permission prompt, report which Skills were not installed; do not work around the restriction.
+- Report the installed paths, that committing them shares the Skills with the team, and that a user-level copy with the same name should be removed so the Agent loads one version.
+
+Existing projects may install the same Skills at project level as part of an approved adoption plan. User-level installation remains available, for example to review a project before deciding to adopt CoolFlow.
 
 ## Existing project adoption (separate from this Skill)
 
@@ -86,3 +102,4 @@ Copy the required files to the target paths; replace only explicitly supported p
 5. The Skill rejects every other root entry—including hidden files and unrecognized entries inside `.claude/`—before any source lookup, network request, or write; refusal leaves the target unchanged and triggers no standards/templates path search.
 6. Existing Project Adoption inspects first and makes no changes before the user approves a specific plan.
 7. Files and reports contain no fabricated facts.
+8. The Skill asks before installing project-level Skills. A declined or unanswered offer leaves no Skill files; an accepted one installs complete Skill folders identical to the canonical source, never `coolflow-init`, in the Agent's documented project-level directory, without changing existing `.claude/` entries.
