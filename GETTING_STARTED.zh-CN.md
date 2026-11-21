@@ -128,14 +128,36 @@ Agent 应选择它支持的方法。如果无法全局安装 Skill，它应告�
 并非每个 Coding Agent 都支持 Agent Skills 或全局安装。如果你的 Agent 不支持，请使用其文档
 指定的指令机制，或下面的手动初始化备用方案。
 
+#### CoolFlow Skill 安装位置
+
+- **`coolflow-init`——用户级。** 它在项目存在之前运行，无法装在项目里。
+- **其他 Skill——默认装在各个项目中。** `coolflow-advisor`、`coolflow-docs-review`、
+  `coolflow-docs-update` 和 `coolflow-skill-creator` 都作用于单个项目。装在项目里，它们不会出现在
+  无关项目中，会随仓库共享给团队，并保持项目初始化时的版本。`coolflow-init` 在初始化结束时会提出
+  安装，只有你同意才会写入。你的 Agent 也可能需要你授权写入它的 Skills 目录，例如 Claude Code 的
+  `.claude/skills/`。
+- **用户级安装仍然可用，** 例如在决定是否采用 CoolFlow 之前先评估一个已有项目。每个 Skill 名称
+  只保留一份：项目里已有副本时，移除用户级的同名副本，让 Agent 只加载一个版本。
+
+要自己在已有项目中安装 Skill，可以让 Agent 按项目级方式安装，或使用上文的可选 CLI 并去掉 `-g`，
+它会安装到当前项目：
+
+```bash
+npx skills add CooLingLab/CoolFlow --skill coolflow-docs-update
+```
+
+不安装任何 Skill，项目也能正常工作；规则写在项目自己的 `AGENTS.md` 和 `docs/documentation.md` 中。
+
 #### 使用 Skill
 
 1. 在 Coding Agent 中打开一个**全新的空目标项目目录**。
 2. 询问：**“使用 `coolflow-init` 初始化这个空项目。”**
 3. Agent 在做任何修改前检查目标根目录——包括隐藏条目。它只忽略文档中定义的 Claude Code
    `.claude/` harness 元数据，并保持其不变。
-4. 如果符合条件，它读取权威 CoolFlow 标准与模板，创建必需的项目文件，验证结果，报告结果并
-   停止。它不会自动开始 Brainstorm 或编写应用代码。
+4. 如果符合条件，它读取权威 CoolFlow 标准与模板，创建必需的项目文件并验证。
+5. 它提出一次把其他 CoolFlow Skill 安装到项目中。可以全部接受、部分接受或拒绝；拒绝时不会留下
+   任何 Skill 文件。
+6. 它报告结果并停止，不会自动开始 Brainstorm 或编写应用代码。
 
 如果你的 Agent 无法安装或调用 Skill，请使用以下手动初始化备用方案：
 
@@ -161,7 +183,9 @@ Agent 应选择它支持的方法。如果无法全局安装 Skill，它应告�
       work/
         archive/
 
-空目录使用 .gitkeep 以便 Git 跟踪。Skill 本身**不会复制**到目标应用。
+空目录使用 .gitkeep 以便 Git 跟踪。`coolflow-init` 本身**不会复制**到目标应用。如果你接受
+Skill 安装，接受的 Skill 还会出现在 Agent 的项目 Skills 目录中，例如 Claude Code 的
+`.claude/skills/`；提交它们即可与团队共享。
 
 初始化后，项目遵循自己的 docs/documentation.md；后续文档工作不需要访问 CoolFlow。项目可以独立
 调整该本地标准。修改 `docs/coolflow.yml` 的 `context_mode` 即可在 `auto` 和 `manual` 间切换。
@@ -173,7 +197,7 @@ Agent 应选择它支持的方法。如果无法全局安装 Skill，它应告�
 
 **不要在已有或非空项目中运行 coolflow-init。** Skill 会在那里拒绝运行。
 
-想看看现有文档与 CoolFlow 的差距，可以请 Coding Agent 对这个项目运行 [`coolflow-docs-review`](https://github.com/CooLingLab/CoolFlow/tree/main/skills/coolflow-docs-review)。它会以只读方式报告哪些安排符合 CoolFlow 规范、有哪些差异，以及最小、实用的改进建议。项目有本地文档规则时也会一并参照。安装方式与 `coolflow-init` 相同。
+想看看现有文档与 CoolFlow 的差距，可以请 Coding Agent 对这个项目运行 [`coolflow-docs-review`](https://github.com/CooLingLab/CoolFlow/tree/main/skills/coolflow-docs-review)。它会以只读方式报告哪些安排符合 CoolFlow 规范、有哪些差异，以及最小、实用的改进建议。项目有本地文档规则时也会一并参照。决定之前的一次性评估，装在用户级最简单；项目采用 CoolFlow 后，按[CoolFlow Skill 安装位置](#coolflow-skill-安装位置)优先使用项目级 Skill。批准的采用计划可以包含安装这些 Skill。
 
 需要选择性采用计划时，请 Coding Agent 检查现有项目并提出计划：
 

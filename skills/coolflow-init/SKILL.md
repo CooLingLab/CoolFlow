@@ -5,7 +5,7 @@ description: Initialize a new software project with the CoolFlow methodology and
 
 # CoolFlow Init
 
-Initialize the documentation skeleton for a **new, empty project**. Claude Code's own root-level `.claude/` harness metadata does not count as project content; the exact exemption is defined in the preflight below. This Skill does not conduct product discovery, create an MVP work folder, write application code, install dependencies, or change CI.
+Initialize the documentation skeleton for a **new, empty project**. Claude Code's own root-level `.claude/` harness metadata does not count as project content; the exact exemption is defined in the preflight below. This Skill does not conduct product discovery, create an MVP work folder, write application code, install dependencies, or change CI. At the end it offers once to install the other CoolFlow Skills into the project, and installs only what the user accepts.
 
 ## Mandatory preflight: verify the target directory is empty
 
@@ -28,7 +28,7 @@ The preflight is a hard gate and must finish before any source lookup, network r
 
 When refusing, explain that coolflow-init is only for an empty project directory (optionally containing only root-level `.git` metadata and the documented Claude Code harness entries), identify the entries that made it ineligible, and ask the user to open or create a separate empty directory. Do not invoke this Skill for an existing project. Never delete, move, rename, or modify any existing entry—including `.claude/`—to make the target eligible.
 
-**Harness metadata is not project content.** The ignored `.claude/` metadata must be preserved exactly as found: do not read the contents of `settings.local.json`, modify, delete, copy, or document it, and do not create files inside it. Do not treat it as evidence of prior project work or include it in the generated documents.
+**Harness metadata is not project content.** The ignored `.claude/` metadata must be preserved exactly as found: do not read the contents of `settings.local.json`, modify, delete, copy, or document it, and do not create files inside it except the Skill folders the user accepts in step 8 of the Procedure. Do not treat it as evidence of prior project work or include it in the generated documents.
 
 **Terminal refusal rule:** Once the preflight fails, the Skill's execution is over. The refusal response is the only remaining action. In particular, do not attempt to locate or read CoolFlow standards/templates after discovering a non-empty target.
 
@@ -63,6 +63,8 @@ After the preflight passes, retrieve the following files directly from the canon
 
 Download each file byte for byte with a raw HTTP client such as `curl -fsSL`. Do not use a fetch tool that summarizes, converts or truncates content; its output is not the file. Save the downloads in a new scratch directory outside the target, created for this run (for example with `mktemp -d`); never reuse a fixed or pre-existing directory. Create the target files by copying the downloads, not by retyping them. When finished, delete only the scratch directory this run created.
 
+Only if the user accepts the Skill offer in step 8, also download the repository archive the same way: `https://github.com/CooLingLab/CoolFlow/archive/refs/heads/main.tar.gz`. Extract it inside the scratch directory; the Skills are under `CoolFlow-main/skills/`.
+
 Read all required sources completely before writing anything. If any canonical source cannot be downloaded exactly or read completely, stop before writing and tell the user what is unavailable. Do not silently guess, clone the repository into the target directory, or copy internal `flowreviews/` materials into the application.
 
 ## Procedure
@@ -81,13 +83,20 @@ Read all required sources completely before writing anything. If any canonical s
 5. Do not invent product facts. Copy the templates as-is: progress cards keep `status: not_started` and `related_steps` without invented progress, and body unknowns keep `To decide`, unless the user explicitly supplied the relevant facts.
 6. Do not create `docs/work/001-mvp/`, a Spec, PRD, design, tasks file, prototype, app code, dependencies, CI configuration, or architecture decisions.
 7. Verify the created paths, required headings, links, default `context_mode: auto`, and document completeness against the standards. Compare each file created from a template with its download; they must be identical apart from explicitly supported placeholders. Do not claim success without checking the actual filesystem or repository changes.
-8. Report what was created and any verification limitations. State that the project is initialized and can begin **Step 1 — Idea → Brainstorm** when the user is ready. **Stop here**; do not automatically begin Brainstorm or any implementation.
+8. Offer the project-level CoolFlow Skills once. They are recommended, not required; the project works without them.
+   - Ask whether to install `coolflow-advisor`, `coolflow-docs-review`, `coolflow-docs-update` and `coolflow-skill-creator` into this project, naming the directory they would go into. Never offer or install `coolflow-init`.
+   - The directory is the current Agent's documented project-level Skills directory, such as `.claude/skills/<skill-name>/` for Claude Code. If you do not support project-level Skills or do not know the documented directory, do not guess: say so, install nothing and continue to step 9.
+   - Install only the Skills the user accepts. If the user declines or does not answer, write no Skill files.
+   - Download and extract the repository archive into this run's scratch directory as described in the Source of truth section; keep the scratch directory until this step ends. For each accepted Skill, copy its complete folder from the extracted archive, keeping the folder name and every file. Compare the installed folder with the extracted one (for example with `diff -r`); they must be identical.
+   - Do not overwrite an existing folder with the same name, and leave every other entry in `.claude/` or the Agent's configuration directory unchanged.
+   - If the host blocks a write, for example because the user declines a permission prompt, report which Skills were not installed. Do not retry through another tool or path.
+9. Report what was created, which Skills were installed and where, and any verification limitations. If Skills were installed, say that committing them shares them with the team and that a user-level copy with the same name should be removed so the Agent loads one version; if not, say they can be installed later from the CoolFlow repository. State that the project is initialized and can begin **Step 1 — Idea → Brainstorm** when the user is ready. **Stop here**; do not automatically begin Brainstorm or any implementation.
 
 ## Important boundaries
 
 - This Skill is a convenience entry point, not a prerequisite for using CoolFlow. Users may follow the manual instructions in Getting Started instead.
-- The Skill is installed for the user's Agent; do not copy the Skill itself into the target application.
-- After initialization, the target project follows its own `docs/documentation.md`. Do not require ongoing access to CoolFlow, installation of this Skill in the target project, or tracking of upstream CoolFlow versions.
+- This Skill is installed at the user level; never copy `coolflow-init` itself into the target application. Other CoolFlow Skills enter the target only through the offer in step 8.
+- After initialization, the target project follows its own `docs/documentation.md`. Do not require ongoing access to CoolFlow, any installed Skill, or tracking of upstream CoolFlow versions.
 - Existing projects are handled through **Existing Project Adoption** in Getting Started, not by this Skill. Inspect first, propose a selective adoption plan, and wait for user approval before making changes.
-- A pre-existing `.claude/` harness directory is not part of the project's documentation tree. Leave it untouched and do not mention it in `AGENTS.md`, `README.md`, or `docs/`.
+- A pre-existing `.claude/` harness directory is not part of the project's documentation tree. Leave its existing entries untouched and do not mention it in `AGENTS.md`, `README.md`, or `docs/`.
 - If initialization fails after some files have been created, report the exact partial result. Do not automatically delete the partial files or bypass the target-directory preflight on a later run; ask the user how they want to recover.

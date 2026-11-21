@@ -68,7 +68,7 @@ CoolFlow 提供五个可选的 Agent Skills：
 | [`coolflow-docs-update`](skills/coolflow-docs-update/SKILL.md) | 将已确认的工作写入进展卡片或现有工作目标的交付记录 | 无需重述上下文即可让文档保持最新，只对真正未定的事项提问 | 会话工作告一段落后更新文档 |
 | [`coolflow-skill-creator`](skills/coolflow-skill-creator/SKILL.md) | 创建、改造、测试和维护 CoolFlow 原生 Skill | 把外部方法与重复实践沉淀成自己的 Skill 资产，并经过真实使用和反复验证，越用越成熟 | 开发或审查 Skill |
 
-`coolflow-init` 是项目初始化入口，其余四个是按需使用的可选 Skill。安装方式遵循当前 Agent 的标准流程；`coolflow-init` 的示例见上文。
+`coolflow-init` 是项目初始化入口，按上文方式装在用户级。其余四个是按需使用的可选 Skill，作用于单个项目，因此推荐装在各个项目中：`coolflow-init` 会提出安装，只有你同意才会写入。参见 [CoolFlow Skill 安装位置](GETTING_STARTED.zh-CN.md#coolflow-skill-安装位置)。
 
 **CoolFlow 的成熟形态：** 每个项目都沿着同一套清晰而灵活的流程推进，每次迭代都留下可复用的文档和验证证据；你的 Skill 库则沉淀为一份真正的数字资产——一套经过自己改造、经过真实任务反复验证的个人武器库，让下一个项目更快、更稳。
 

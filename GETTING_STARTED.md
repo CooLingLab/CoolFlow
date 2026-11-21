@@ -111,12 +111,28 @@ If you prefer to install it yourself:
 
 Not every coding Agent supports Agent Skills or global installation. If yours does not, use its documented instruction mechanism or the manual initialization fallback below.
 
+#### Where CoolFlow Skills are installed
+
+- **`coolflow-init` — user level.** It runs before a project exists, so it cannot live in one.
+- **The other Skills — in each project by default.** `coolflow-advisor`, `coolflow-docs-review`, `coolflow-docs-update` and `coolflow-skill-creator` act on one project. Installed there, they stay out of unrelated projects, travel with the repository to your team, and keep the version the project was set up with. `coolflow-init` offers to install them at the end of initialization; it writes only with your consent. Your Agent may also ask permission to write its Skills directory, such as `.claude/skills/` in Claude Code.
+- **User level remains available,** for example to review an existing project before deciding to adopt CoolFlow. Keep one copy per Skill name: when a project has its own copy, remove the user-level one so your Agent loads one version.
+
+To install a Skill in an existing project yourself, ask your Agent to install it at the project level, or use the optional CLI above without `-g`, which installs into the current project:
+
+```bash
+npx skills add CooLingLab/CoolFlow --skill coolflow-docs-update
+```
+
+A project works without any installed Skill; its own `AGENTS.md` and `docs/documentation.md` carry the rules.
+
 #### Use the Skill
 
 1. Open a **new, empty target project directory** in your coding Agent.
 2. Ask: **“Use `coolflow-init` to initialize this empty project.”**
 3. The Agent checks the target root—including hidden entries—before making any changes. It ignores only Claude Code's documented `.claude/` harness metadata and leaves it untouched.
-4. If eligible, it reads the canonical CoolFlow standards and templates, creates the required project files, verifies them, reports the result, and stops. It does not automatically begin Brainstorm or write application code.
+4. If eligible, it reads the canonical CoolFlow standards and templates, creates the required project files and verifies them.
+5. It offers once to install the other CoolFlow Skills into the project. Accept all, some or none; declining leaves no Skill files.
+6. It reports the result and stops. It does not automatically begin Brainstorm or write application code.
 
 If your Agent cannot install or invoke Skills, use this manual initialization fallback:
 
@@ -137,7 +153,7 @@ Expected skeleton in an **empty project**:
       work/
         archive/
 
-Empty directories use .gitkeep for Git tracking. The Skill itself is **not copied** into the target application.
+Empty directories use .gitkeep for Git tracking. `coolflow-init` itself is **not copied** into the target application. If you accept the Skill offer, the accepted Skills also appear in your Agent's project Skills directory, such as `.claude/skills/` for Claude Code; commit them to share them with your team.
 
 After initialization, the project follows its own docs/documentation.md; future documentation work does not require access to CoolFlow. Projects may adapt that local standard independently. Edit `context_mode` in `docs/coolflow.yml` to switch between `auto` and `manual`. The project instructions route planning and resume requests without a named objective through this preference. See [how the modes work](standards/documentation.md#coolflow-context-preference). To let low-risk changes complete on evidence instead of your inspection, declare `acceptance.low_check`, a check your project runs on the change, in the same file; see [acceptance tiers](standards/documentation.md#acceptance-tiers).
 
@@ -145,7 +161,7 @@ After initialization, the project follows its own docs/documentation.md; future 
 
 **Do not run coolflow-init in an existing or non-empty project.** The Skill will refuse to run there.
 
-To see how the current documentation compares with CoolFlow, ask your coding Agent to run [`coolflow-docs-review`](https://github.com/CooLingLab/CoolFlow/tree/main/skills/coolflow-docs-review) on the project. It reports matches with the CoolFlow standard, differences, and the smallest practical improvements as a read-only assessment. The review also uses the project's local documentation rules when they exist. Install the Skill the same way as `coolflow-init`.
+To see how the current documentation compares with CoolFlow, ask your coding Agent to run [`coolflow-docs-review`](https://github.com/CooLingLab/CoolFlow/tree/main/skills/coolflow-docs-review) on the project. It reports matches with the CoolFlow standard, differences, and the smallest practical improvements as a read-only assessment. The review also uses the project's local documentation rules when they exist. For a one-off review before deciding, installing it at the user level is simplest; once the project adopts CoolFlow, prefer project-level Skills as described in [Where CoolFlow Skills are installed](#where-coolflow-skills-are-installed). An approved adoption plan may include installing them.
 
 For a selective adoption plan, ask your coding Agent to inspect the existing project and propose one:
 

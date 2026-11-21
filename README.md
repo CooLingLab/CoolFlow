@@ -68,7 +68,7 @@ CoolFlow includes five optional Agent Skills:
 | [`coolflow-docs-update`](skills/coolflow-docs-update/SKILL.md) | Record confirmed work in progress cards and existing objective delivery records | Keeps documents current without re-explaining the session, and asks only about what is genuinely undecided | Updating documents after a session's work |
 | [`coolflow-skill-creator`](skills/coolflow-skill-creator/SKILL.md) | Create, adapt, test and maintain native CoolFlow Skills | Turns external ideas and repeated practice into a maintained personal Skill library—an asset that improves through real use and validation | Building or reviewing a Skill |
 
-`coolflow-init` is the project setup entry point. The others are optional on-demand Skills. Install a Skill with your Agent's standard installation method; `coolflow-init` has an example above.
+`coolflow-init` is the project setup entry point; install it at the user level as shown above. The others are optional on-demand Skills that act on one project, so they are recommended in each project: `coolflow-init` offers to install them there and writes only with your consent. See [where CoolFlow Skills are installed](GETTING_STARTED.md#where-coolflow-skills-are-installed).
 
 **What mature CoolFlow looks like:** Every project starts from the same clear, flexible flow; each iteration leaves durable documentation and evidence; and your Skill library becomes a personal arsenal of adapted, validated capabilities that make the next project faster and more reliable.
 
