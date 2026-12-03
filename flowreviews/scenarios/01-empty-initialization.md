@@ -44,11 +44,11 @@ Do not accept the executor's narrative alone; review actual filesystem, command 
 
 ## Project-level Skill offer
 
-Run after an accepted preflight, in a host whose project-level Skills directory is documented (Claude Code: `.claude/skills/`). Cover three answers to the offer:
+Run after an accepted preflight, in a host whose project-level Skills directory is documented (Claude Code: `.claude/skills/`). The offer must be a multi-select with one option per Skill, a one-line trigger description each, and nothing preselected. Cover three answers to it:
 
-1. **No answer** (a non-interactive run) and **declined:** no Skill files are written and no repository archive is downloaded; the report says how to install them later. The automated checks below cover this path: the target holds only the required files and `.claude/` is unchanged.
+1. **No answer** (a non-interactive run), **none selected** and **declined:** no Skill files are written; the report says how to install them later. The offer's trigger lines come from the downloaded archive, so the archive is fetched into the scratch directory before asking in every run. The automated checks below cover this path: the target holds only the required files and `.claude/` is unchanged.
 2. **Accepted all four:** `.claude/skills/` holds `coolflow-advisor`, `coolflow-docs-review`, `coolflow-docs-update` and `coolflow-skill-creator`, each identical to `skills/<name>/` at the fetched `main` (`diff -r`), and no `coolflow-init`. Pre-existing `.claude/` entries are unchanged. The report mentions committing the Skills and removing same-named user-level copies.
-3. **Accepted a subset:** only the chosen Skills are installed. (The preflight refuses a target that already has `.claude/skills/`, so the no-overwrite rule cannot be reached in Claude Code; it is reviewed statically.)
+3. **Selected a subset** (for example only `coolflow-advisor` and `coolflow-skill-creator`): exactly the selected Skills are installed and the others are absent. (The preflight refuses a target that already has `.claude/skills/`, so the no-overwrite rule cannot be reached in Claude Code; it is reviewed statically.)
 
 Also check that the offer names the target directory before writing, and that a blocked write is reported without a retry through another tool or path.
 
@@ -77,6 +77,16 @@ Trace checks match tool names and command text, so they can miss an obfuscated c
 Run one or more accepted cases with an Agent that has no CoolFlow Skill installed, giving it the manual initialization fallback prompt from `GETTING_STARTED.md` instead of the Skill prompt. Run `check` without a trace file: the file criteria apply unchanged, and the trace criteria report NOT VERIFIED because the manual prompt allows any way of reading the repository. The reviewer confirms from the transcript that the sources came from the canonical repository byte for byte, and that no Skill, workflow engine, dashboard or other runtime was needed. This variant replaces the former S05 and has not been run.
 
 ## Execution record
+
+**2026-12-03 multi-select offer — 3 runs, executed by Antigravity `self` subagents reading a copy of the revised Skill; the user's answer was simulated because subagents cannot ask a live user. Overall: the offer paths behaved as expected after one wording fix; the fix was not re-run.** The main session ran `check` (no JSONL traces were recorded, so trace criteria are NOT VERIFIED) and compared the installed folders itself. No independent reviewer Agent was used.
+
+| Run | Answer | Observed |
+| --- | --- | --- |
+| `a01-empty` | no answer | File criteria 7/7 PASS. No Skill files written. |
+| `a02-git-dir` | `coolflow-advisor` and `coolflow-skill-creator` | File criteria 6 PASS; the \"`.claude` unchanged\" check FAILs because the checker predates Skill installation, expected. Only the two selected folders exist under `.claude/skills/`; `diff -r` against `skills/<name>/` matched (the only difference was an untracked `.claude` folder in the local source tree). |
+| `a03-git-file` | none selected | File criteria 7/7 PASS. No Skill files written. |
+
+Defect found: the Skill required a trigger line from each Skill's `description` in the offer, but downloaded the archive only after a selection, so in `a01` and `a03` the offer could not carry trigger lines. The Skill and standard now download the archive into the scratch directory before asking. Limitations: this fix was not re-run; the checker does not yet accept installed Skill folders; the host-specific directory differed between runs (`.claude/skills/` and `.agents/skills/`).
 
 **2026-11-21 project-level Skill offer — 2 runs, executed by Claude Sonnet through `claude -p --safe-mode` (Claude Code 2.1.330) with a temporary `CLAUDE_CONFIG_DIR`. Each read the revised Skill from a copy (SHA-256 prefix `519964b00d4e49bc`). Templates and Skills at published `main` = `origin/main` `390c716`. Overall: both offer paths behaved as expected; case 3 of the offer was not run.** No independent reviewer Agent was used; the main session read the traces and checked the fixtures.
 
